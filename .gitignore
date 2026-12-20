@@ -1,5 +1,6 @@
 node_modules
 dist
 tests/screenshots
+livraison
 *.log
 .DS_Store
