@@ -49,6 +49,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         navigateFallback: 'index.html',
+        // l'application Nutrition (sous-dossier) gère ses propres pages
+        navigateFallbackDenylist: [/\/nutrition\//],
+        globIgnores: ['nutrition/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
     }),

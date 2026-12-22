@@ -57,6 +57,15 @@ export default function Profile() {
         <Row icon={<Database size={19} />} label="Données & confidentialité" hint="Sauvegarde, export, import, suppression" to="/profil/donnees" />
       </Card>
 
+      <a href="./nutrition/" className="mt-4 flex items-center gap-3 rounded-3xl bg-gradient-to-br from-sand-soft to-lavender-soft p-4">
+        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-surface text-xl">🥗</span>
+        <span className="flex-1">
+          <span className="block font-semibold">MyFit Nutrition</span>
+          <span className="block text-sm text-muted">Suivi alimentaire, macros et menus halal</span>
+        </span>
+        <ChevronRight size={18} className="text-muted" />
+      </a>
+
       <SectionTitle>Préférences</SectionTitle>
       <Card className="divide-y divide-line/60 py-1">
         <div className="py-3">

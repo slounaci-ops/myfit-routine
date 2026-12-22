@@ -167,3 +167,41 @@ tests/e2e.mjs            ← test de bout en bout (navigateur, émulation iPhone
 | `npm run e2e` | Parcours complet dans un vrai navigateur (nécessite `npm run preview` lancé et Playwright) |
 
 Le test de bout en bout vérifie : questionnaire, sélection anatomique, génération, modification de séance, favoris, séance en direct, chronomètre de récupération, restauration après fermeture, machine occupée, pause, bilan, historique, graphiques, calendrier, persistance, recherche, export JSON/CSV, suppression, import, fonctionnement hors connexion, planning sur 4 semaines, minuteur et mode sombre.
+
+---
+
+# 🥗 MyFit Nutrition (application complémentaire)
+
+Une seconde application, **indépendante** (sa propre icône, ses propres données), installée à l’adresse **`…/myfit-routine/nutrition/`**. Code dans le dossier `nutrition/`.
+
+## Ce qu’elle fait
+- **Journal du jour** : petit-déjeuner, déjeuner, collation, dîner ; calories, protéines, glucides, lipides, fibres ; eau ; note du jour ; « Copier la journée d’hier » ; option **Jour de sport** (+150 kcal, surtout en glucides).
+- **Ajout d’aliments** : recherche dans une base de ~200 aliments courants (valeurs moyennes pour 100 g), recettes, récents, **scan de code-barres** (caméra de l’iPhone) via **Open Food Facts**, ou création manuelle depuis l’étiquette.
+- **Halal & sans alcool, toujours** : aucun produit à base de porc ou d’alcool dans la base ni dans les menus ; viandes signalées « à acheter certifiées halal » ; analyse des produits scannés (porc, lard, jambon, gélatine, alcool, vin, rhum, kirsch, présure, E120, E471…) avec trois niveaux : *non halal*, *à vérifier*, *label halal*.
+- **Ingrédients bannis** (par défaut **cannelle** et **coriandre**, liste modifiable) : exclus de la base, des recettes et des menus, **y compris cachés** dans les mélanges (curry, ras el-hanout, garam masala, quatre-épices, pain d’épices, spéculoos, harissa, chermoula…). Un produit scanné qui mentionne des « épices » non détaillées est signalé.
+- **Produits laitiers** : *sans limite*, *à limiter* (maximum par jour) ou *à éviter*. Compteur du jour, rappel bienveillant, menus qui respectent la limite.
+- **Objectifs** calculés (formule de Mifflin-St Jeor × activité, déficit doux de 10 à 15 % au maximum, jamais sous le métabolisme de base, protéines adaptées) ou saisis à la main (par exemple ceux d’un·e diététicien·ne). Option pour masquer les calories.
+- **Menus** du jour ou de la semaine : ~40 recettes (dont couscous, tajine, harira, kefta, shakshuka…), quantités ajustées automatiquement à vos besoins, « Changer » un plat, « J’ai mangé ça » qui note le repas dans le journal, **liste de courses** cochable et copiable.
+- **Progrès** : énergie et protéines par jour, hydratation, poids (facultatif), jours où les laitiers ont été maîtrisés — sans jugement.
+- **Sauvegarde** : export/import JSON, export CSV, suppression des données, mode sombre, hors connexion.
+
+## Confidentialité
+Tout reste sur le téléphone. **Seul le code-barres** d’un produit scanné est envoyé à Open Food Facts (base publique, gratuite, sans compte, données sous licence ODbL) ; la fiche est ensuite gardée sur le téléphone et fonctionne hors connexion.
+
+## Installer sur l’iPhone
+Ouvrez `https://slounaci-ops.github.io/myfit-routine/nutrition/` dans Safari → **Partager** → **Sur l’écran d’accueil**. La première fois, autorisez l’accès à la caméra pour scanner.
+
+## Limites à connaître
+- Les valeurs de la base sont des **moyennes indicatives** ; pour un produit précis, scannez-le.
+- L’analyse halal des produits scannés repose sur la liste d’ingrédients publiée par Open Food Facts : elle peut être incomplète ou erronée. **Seul un label halal est une garantie.**
+- Le scan nécessite une connexion internet (la saisie manuelle fonctionne toujours).
+- Sur iPhone, les applications installées sur l’écran d’accueil ont chacune leur propre stockage : MyFit et Nutrition ne partagent pas leurs données (pensez à cocher « Jour de sport » dans Nutrition).
+- Cette application ne remplace pas l’avis d’un médecin ou d’un·e diététicien·ne.
+
+## Commandes
+| Commande | Rôle |
+|---|---|
+| `npm run dev:nutrition` | Lancer Nutrition en développement (http://localhost:5174) |
+| `npm run build` | Construire les deux applications dans `dist/` (Nutrition dans `dist/nutrition/`) |
+| `npm test` | Tests unitaires des deux applications |
+| `node tests/e2e-nutrition.mjs` | Parcours complet de Nutrition (avec `npm run preview` lancé) |

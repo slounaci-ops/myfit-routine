@@ -5,14 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run build:nutrition",
     "preview": "vite preview --host --port 4173",
-    "test": "vitest run",
-    "e2e": "node tests/e2e.mjs"
+    "test": "vitest run && vitest run --config nutrition/vitest.config.ts",
+    "e2e": "node tests/e2e.mjs",
+    "dev:nutrition": "vite --config nutrition/vite.config.ts --host",
+    "build:nutrition": "tsc -p nutrition/tsconfig.json && vite build --config nutrition/vite.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^1.94.0",
