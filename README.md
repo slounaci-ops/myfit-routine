@@ -4,6 +4,8 @@ Votre assistante sportive personnelle, douce et bienveillante, pour vos séances
 
 Application web installable (PWA) : elle fonctionne sur iPhone, Android et ordinateur, **hors connexion**, **sans compte**, **sans publicité**, **sans abonnement** et **sans intelligence artificielle payante**. Toutes vos données restent sur votre appareil.
 
+> Ce dépôt contient aussi **[Find My Card](find-my-card/README.md)**, une application Android indépendante pour retrouver une carte bancaire sans contact.
+
 ---
 
 ## 1. Ce que fait l’application
