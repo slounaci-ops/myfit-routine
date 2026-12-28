@@ -1,0 +1,18 @@
+'use client'
+import { useState } from 'react'
+import { Button, Field, Modal, Select, useAction, useUi } from './ui'
+import { api, refresh } from '@/lib/api'
+import { CATEGORIES } from '@/lib/constants'
+const FIELDS = [['name', 'Entreprise'], ['category', 'Catégorie'], ['sector', 'Secteur'], ['website', 'Site internet'], ['address', 'Adresse'], ['postalCode', 'Code postal'], ['city', 'Ville'], ['country', 'Pays'], ['phone', 'Téléphone'], ['email', 'Email'], ['amountRequested', 'Montant demandé'], ['notes', 'Notes'], ['contactFirstName', 'Prénom du contact'], ['contactLastName', 'Nom du contact'], ['contactRole', 'Fonction du contact'], ['contactEmail', 'Email du contact']] as const
+type Parsed = { headers: string[]; mapping: string[]; rows: string[][] }
+export function ImportModal({ onClose }: { onClose: () => void }) {
+  const [d, setD] = useState<Parsed | null>(null), [cat, setCat] = useState('entreprise'), [skip, setSkip] = useState(true), { busy, run } = useAction(), { toast } = useUi()
+  const pick = async (f?: File) => { if (!f) return; const b = new FormData(); b.set('file', f); const r = await run('p', () => api<Parsed>('/api/import', 'POST', b)); if (r) setD(r) }
+  const go = async () => { const rows = d!.rows.map((r) => Object.fromEntries(d!.mapping.map((m, i) => [m, r[i] ?? ''] as const).filter(([m]) => m))); const r = await run('g', () => api<{ created: number; skipped: string[] }>('/api/import/commit', 'POST', { rows, category: cat, skipDuplicates: skip })); if (r) { refresh(); onClose(); toast(`${r.created} fiche(s) créée(s)${r.skipped.length ? `, ${r.skipped.length} doublon(s) ignoré(s) : ${r.skipped.slice(0, 4).join(', ')}` : ''}.`) } }
+  return <Modal wide title="Importer des prospects" onClose={onClose} footer={d && <><Button onClick={() => setD(null)}>Changer de fichier</Button><Button kind="or" busy={busy === 'g'} disabled={!d.mapping.includes('name')} onClick={() => void go()}>Importer {d.rows.length} ligne{d.rows.length > 1 ? 's' : ''}</Button></>}>
+    {!d ? <><p className="mb-4">Choisissez un fichier Excel (.xlsx) ou CSV dont la première ligne contient les titres des colonnes. Seul le nom de l’entreprise est obligatoire.</p><input type="file" accept=".xlsx,.csv" aria-label="Fichier à importer" className="champ" disabled={busy === 'p'} onChange={(e) => void pick(e.target.files?.[0])} />{busy === 'p' && <p role="status" className="mt-3 text-doux">Lecture du fichier…</p>}</>
+      : <><p className="mb-3">Vérifiez la correspondance des colonnes.</p><div className="overflow-x-auto rounded border border-filet"><table className="tableau"><thead><tr>{d.headers.map((h, i) => <th key={i} className="min-w-[170px]"><div className="mb-1">{h || `Colonne ${i + 1}`}</div><Select aria-label={`Correspondance de ${h}`} empty="Ignorer" options={FIELDS} value={d.mapping[i]} onChange={(e) => setD({ ...d, mapping: d.mapping.map((m, k) => (k === i ? e.target.value : m === e.target.value ? '' : m)) })} /></th>)}</tr></thead><tbody>{d.rows.slice(0, 4).map((r, i) => <tr key={i}>{d.headers.map((_, k) => <td key={k} className="max-w-[240px] truncate">{r[k]}</td>)}</tr>)}</tbody></table></div>
+        {!d.mapping.includes('name') && <p role="alert" className="mt-3 text-rouge">Indiquez la colonne qui contient le nom de l’entreprise.</p>}
+        <div className="mt-4 grid items-end gap-4 sm:grid-cols-2"><Field label="Catégorie par défaut"><Select options={CATEGORIES} value={cat} onChange={(e) => setCat(e.target.value)} /></Field><label className="flex items-center gap-2 pb-2"><input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} />Ignorer les doublons probables</label></div></>}
+  </Modal>
+}
