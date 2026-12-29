@@ -10,7 +10,9 @@ let playwright
 try { playwright = createRequire(import.meta.url)('playwright') } catch { console.error('Installez Playwright pour lancer ce test : npm i -D playwright && npx playwright install chromium'); process.exit(2) }
 const OUT = path.resolve(process.env.E2E_DOSSIER || 'tests/e2e/sorties'), PORT = Number(process.env.E2E_PORT || 3210), MOCK = PORT + 1, URL_ = `http://localhost:${PORT}`
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true })
+if (await fetch(`${URL_}/connexion`).then(() => true, () => false)) { console.error(`Le port ${PORT} est déjà utilisé : arrêtez ce serveur ou choisissez E2E_PORT.`); process.exit(2) }
 const srv = await start(MOCK); let app, failed = 0
+process.on('exit', () => app?.kill('SIGTERM'))
 const results = []
 const check = (c, m) => { if (!c) throw new Error(m) }
 async function step(name, fn) { const t = Date.now(); try { await fn(); results.push(`OK     ${name}`); console.log(`OK     ${name} (${Date.now() - t} ms)`) } catch (e) { failed++; console.log(`ÉCHEC  ${name}\n       ${String(e.message).split('\n').slice(0, 6).join('\n       ')}`); await page?.screenshot({ path: `${OUT}/echec-${failed}.png` }).catch(() => {}) } }
@@ -72,7 +74,7 @@ await step('Modifier puis régénérer une section', async () => {
   const after = (await api(`/api/documents/${docId}`)).body.document.sections; check(after.filter((s, i) => s.content !== before[i].content).length === 1, 'plusieurs sections ont changé')
 })
 await step('6. Exporter en PDF, Word, HTML et texte', async () => {
-  const dl = async (l, f) => { const w = page.waitForEvent('download'); await btn(l, { exact: true }).click(); return save(w, f) }
+  const dl = async (l, f) => { const w = page.waitForEvent('download'); w.catch(() => {}); await btn(l, { exact: true }).click(); return save(w, f) }
   const pdf = await dl('PDF', 'dossier.pdf'); check(pdf.subarray(0, 5).toString() === '%PDF-', 'PDF invalide'); const n = (pdf.toString('latin1').match(/\/Type \/Page\b(?!s)/g) ?? []).length; check(n >= 8 && n <= 12, `${n} pages`)
   const w = await JSZip.loadAsync(await dl('Word', 'dossier.docx')); check((await w.file('word/document.xml').async('string')).includes('Dojo'), 'Word invalide')
   check((await dl('HTML', 'dossier.html')).toString().includes('Dojo'), 'HTML invalide'); check((await dl('Texte', 'dossier.txt')).toString().includes('Dojo'), 'texte invalide')
